@@ -130,7 +130,7 @@ settingsModal.addEventListener('click', (e) => {
     }
 });
 
-// Управление счётом по всей площади половины (короткое нажатие +1, удержание -1)
+// Управление счётом с экрана (короткое нажатие +1, удержание 0.6 сек -1)
 function setupTouchControl(key) {
     const team = teams[key];
     const sideEl = team.sideEl;
@@ -189,7 +189,7 @@ function setupTouchControl(key) {
 setupTouchControl('left');
 setupTouchControl('right');
 
-// Обнуление счёта по удержанию кнопки (0.8 сек)
+// Обнуление счёта по удержанию кнопки на экране (0.8 сек)
 let resetTimer = null;
 let isResetTouch = false;
 
@@ -232,6 +232,72 @@ resetBtn.addEventListener('mouseup', (e) => {
 
 resetBtn.addEventListener('mouseleave', (e) => {
     if (!isResetTouch) cancelReset(e);
+});
+
+// Управление с пульта ESP32 (Bluetooth HID клавиатура)
+// Левая команда: ArrowLeft (короткое +1, удержание 0.6 сек -1)
+// Правая команда: ArrowRight (короткое +1, удержание 0.6 сек -1)
+// Сброс счёта: ArrowDown (удержание 0.8 сек)
+const keyStates = {};
+
+function getKeyAction(code) {
+    if (code === 'ArrowLeft') return 'left';
+    if (code === 'ArrowRight') return 'right';
+    if (code === 'ArrowDown') return 'reset';
+    return null;
+}
+
+window.addEventListener('keydown', (e) => {
+    if (!settingsModal.classList.contains('hidden')) return;
+
+    const action = getKeyAction(e.code);
+    if (!action) return;
+
+    e.preventDefault();
+
+    if (e.repeat || keyStates[action]?.pressed) return;
+
+    if (action === 'left' || action === 'right') {
+        const state = { pressed: true, isLongPress: false, timer: null };
+        state.timer = setTimeout(() => {
+            state.isLongPress = true;
+            if (teams[action].score > 0) {
+                teams[action].score--;
+                renderTeam(action);
+            }
+        }, 600);
+        keyStates[action] = state;
+    } else if (action === 'reset') {
+        resetBtn.classList.add('holding');
+        const state = { pressed: true, timer: null };
+        state.timer = setTimeout(() => {
+            teams.left.score = 0;
+            teams.right.score = 0;
+            renderAll();
+            resetBtn.classList.remove('holding');
+        }, 800);
+        keyStates[action] = state;
+    }
+});
+
+window.addEventListener('keyup', (e) => {
+    const action = getKeyAction(e.code);
+    if (!action || !keyStates[action]) return;
+
+    e.preventDefault();
+    const state = keyStates[action];
+    clearTimeout(state.timer);
+
+    if (action === 'left' || action === 'right') {
+        if (!state.isLongPress && settingsModal.classList.contains('hidden')) {
+            teams[action].score++;
+            renderTeam(action);
+        }
+    } else if (action === 'reset') {
+        resetBtn.classList.remove('holding');
+    }
+
+    delete keyStates[action];
 });
 
 renderAll();
