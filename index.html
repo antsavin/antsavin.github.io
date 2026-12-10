@@ -11,23 +11,26 @@
 </head>
 <body>
     <div class="scoreboard">
-        <!-- Левая половина -->
+        <!-- Левая (верхняя) половина -->
         <div class="half white-side" id="side-left">
-            <label class="color-corner corner-left" aria-label="Выбрать цвет левой команды">
-                <input type="color" id="color-left" value="#ffffff">
-            </label>
             <input type="text" class="team-name" id="name-left" value="БЕЛЫЕ" aria-label="Название первой команды">
             <div class="score" id="score-left">0</div>
         </div>
 
-        <!-- Правая половина -->
+        <!-- Правая (нижняя) половина -->
         <div class="half red-side" id="side-right">
-            <label class="color-corner corner-right" aria-label="Выбрать цвет правой команды">
-                <input type="color" id="color-right" value="#d32f2f">
-            </label>
             <input type="text" class="team-name" id="name-right" value="ЧЕРНЫЕ" aria-label="Название второй команды">
             <div class="score" id="score-right">0</div>
         </div>
+
+        <!-- Угловые кнопки выбора цвета -->
+        <label class="color-corner corner-left" aria-label="Выбрать цвет первой команды">
+            <input type="color" id="color-left" value="#ffffff">
+        </label>
+
+        <label class="color-corner corner-right" aria-label="Выбрать цвет второй команды">
+            <input type="color" id="color-right" value="#d32f2f">
+        </label>
 
         <!-- Полукруглая кнопка сброса снизу -->
         <button type="button" class="reset-btn" id="reset-btn" aria-label="Сбросить счёт">СБРОС</button>
