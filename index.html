@@ -13,15 +13,18 @@
     <div class="scoreboard">
         <!-- Левая (белая) половина -->
         <div class="half white-side" id="side-left">
-            <input type="text" class="team-name" id="name-left" value="ХОЗЯЕВА" aria-label="Название первой команды">
+            <input type="text" class="team-name" id="name-left" value="БЕЛЫЕ" aria-label="Название первой команды">
             <div class="score" id="score-left">0</div>
         </div>
 
         <!-- Правая (красная) половина -->
         <div class="half red-side" id="side-right">
-            <input type="text" class="team-name" id="name-right" value="ГОСТИ" aria-label="Название второй команды">
+            <input type="text" class="team-name" id="name-right" value="ЧЕРНЫЕ" aria-label="Название второй команды">
             <div class="score" id="score-right">0</div>
         </div>
+
+        <!-- Полукруглая кнопка сброса снизу -->
+        <button type="button" class="reset-btn" id="reset-btn" aria-label="Сбросить счёт">СБРОС</button>
     </div>
 
     <script src="script.js"></script>
