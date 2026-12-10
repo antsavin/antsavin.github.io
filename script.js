@@ -4,20 +4,41 @@ const scoreLeftEl = document.getElementById('score-left');
 const scoreRightEl = document.getElementById('score-right');
 const nameLeftEl = document.getElementById('name-left');
 const nameRightEl = document.getElementById('name-right');
-const colorLeftEl = document.getElementById('color-left');
-const colorRightEl = document.getElementById('color-right');
 const resetBtn = document.getElementById('reset-btn');
 
-let scoreLeft = Number(localStorage.getItem('scoreLeft')) || 0;
-let scoreRight = Number(localStorage.getItem('scoreRight')) || 0;
+const settingsBtnLeft = document.getElementById('settings-btn-left');
+const settingsBtnRight = document.getElementById('settings-btn-right');
+const settingsModal = document.getElementById('settings-modal');
+const modalTitle = document.getElementById('modal-title');
+const modalNameInput = document.getElementById('modal-name-input');
+const modalColorInput = document.getElementById('modal-color-input');
+const modalCloseBtn = document.getElementById('modal-close-btn');
+const presetSwatches = document.querySelectorAll('.preset-swatch');
 
-nameLeftEl.value = localStorage.getItem('nameLeft') ?? 'БЕЛЫЕ';
-nameRightEl.value = localStorage.getItem('nameRight') ?? 'ЧЕРНЫЕ';
+// Состояние команд (по умолчанию БЕЛЫЕ — белый, ЧЕРНЫЕ — чёрный)
+const teams = {
+    left: {
+        sideEl: sideLeftEl,
+        nameEl: nameLeftEl,
+        scoreEl: scoreLeftEl,
+        score: Number(localStorage.getItem('scoreLeft')) || 0,
+        name: localStorage.getItem('nameLeft') ?? 'БЕЛЫЕ',
+        color: localStorage.getItem('colorLeft') || '#ffffff',
+        keys: { score: 'scoreLeft', name: 'nameLeft', color: 'colorLeft' }
+    },
+    right: {
+        sideEl: sideRightEl,
+        nameEl: nameRightEl,
+        scoreEl: scoreRightEl,
+        score: Number(localStorage.getItem('scoreRight')) || 0,
+        name: localStorage.getItem('nameRight') ?? 'ЧЕРНЫЕ',
+        color: localStorage.getItem('colorRight') || '#111111',
+        keys: { score: 'scoreRight', name: 'nameRight', color: 'colorRight' }
+    }
+};
 
-const savedColorLeft = localStorage.getItem('colorLeft') || '#ffffff';
-const savedColorRight = localStorage.getItem('colorRight') || '#d32f2f';
+let activeTeamKey = null;
 
-// Автоматический подбор контрастного цвета текста (чёрный или белый) под выбранный фон
 function getContrastTextColor(hexColor) {
     const hex = hexColor.replace('#', '');
     const r = parseInt(hex.substring(0, 2), 16);
@@ -27,89 +48,137 @@ function getContrastTextColor(hexColor) {
     return brightness > 150 ? '#111111' : '#ffffff';
 }
 
-function applySideColor(sideEl, inputEl, hexColor, storageKey) {
-    sideEl.style.backgroundColor = hexColor;
-    sideEl.style.color = getContrastTextColor(hexColor);
-    inputEl.value = hexColor;
-    localStorage.setItem(storageKey, hexColor);
+function renderTeam(key) {
+    const team = teams[key];
+    team.scoreEl.textContent = team.score;
+    team.nameEl.textContent = team.name || 'КОМАНДА';
+    team.sideEl.style.backgroundColor = team.color;
+    team.sideEl.style.color = getContrastTextColor(team.color);
+
+    localStorage.setItem(team.keys.score, team.score);
+    localStorage.setItem(team.keys.name, team.name);
+    localStorage.setItem(team.keys.color, team.color);
 }
 
-applySideColor(sideLeftEl, colorLeftEl, savedColorLeft, 'colorLeft');
-applySideColor(sideRightEl, colorRightEl, savedColorRight, 'colorRight');
+function renderAll() {
+    renderTeam('left');
+    renderTeam('right');
+}
 
-colorLeftEl.addEventListener('input', (e) => {
-    applySideColor(sideLeftEl, colorLeftEl, e.target.value, 'colorLeft');
+// Открытие и работа окна настроек команды
+function openTeamSettings(key) {
+    activeTeamKey = key;
+    const team = teams[key];
+    modalTitle.textContent = key === 'left' ? 'Левая команда' : 'Правая команда';
+    modalNameInput.value = team.name;
+    modalColorInput.value = team.color;
+    updatePresetHighlight(team.color);
+    settingsModal.classList.remove('hidden');
+}
+
+function closeTeamSettings() {
+    settingsModal.classList.add('hidden');
+    activeTeamKey = null;
+}
+
+function updatePresetHighlight(currentColor) {
+    const normalized = currentColor.toLowerCase();
+    presetSwatches.forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.color.toLowerCase() === normalized);
+    });
+}
+
+modalNameInput.addEventListener('input', (e) => {
+    if (!activeTeamKey) return;
+    teams[activeTeamKey].name = e.target.value;
+    renderTeam(activeTeamKey);
 });
 
-colorRightEl.addEventListener('input', (e) => {
-    applySideColor(sideRightEl, colorRightEl, e.target.value, 'colorRight');
+modalColorInput.addEventListener('input', (e) => {
+    if (!activeTeamKey) return;
+    teams[activeTeamKey].color = e.target.value;
+    updatePresetHighlight(e.target.value);
+    renderTeam(activeTeamKey);
 });
 
-function render() {
-    scoreLeftEl.textContent = scoreLeft;
-    scoreRightEl.textContent = scoreRight;
-    localStorage.setItem('scoreLeft', scoreLeft);
-    localStorage.setItem('scoreRight', scoreRight);
-}
+presetSwatches.forEach((btn) => {
+    btn.addEventListener('click', () => {
+        if (!activeTeamKey) return;
+        const chosenColor = btn.dataset.color;
+        teams[activeTeamKey].color = chosenColor;
+        modalColorInput.value = chosenColor;
+        updatePresetHighlight(chosenColor);
+        renderTeam(activeTeamKey);
+    });
+});
 
-nameLeftEl.addEventListener('input', () => localStorage.setItem('nameLeft', nameLeftEl.value));
-nameRightEl.addEventListener('input', () => localStorage.setItem('nameRight', nameRightEl.value));
+settingsBtnLeft.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openTeamSettings('left');
+});
 
-function isInteractiveElement(target) {
-    return target.closest('.team-name') || target.closest('.color-corner') || target.closest('.reset-btn');
-}
+settingsBtnRight.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openTeamSettings('right');
+});
 
-function setupTouchControl(sideEl, onIncrement, onDecrement) {
+modalCloseBtn.addEventListener('click', closeTeamSettings);
+
+settingsModal.addEventListener('click', (e) => {
+    if (e.target === settingsModal) {
+        closeTeamSettings();
+    }
+});
+
+// Управление счётом по всей площади половины (короткое нажатие +1, удержание -1)
+function setupTouchControl(key) {
+    const team = teams[key];
+    const sideEl = team.sideEl;
     let pressTimer = null;
     let isLongPress = false;
     let isTouch = false;
 
-    const start = (e) => {
-        if (isInteractiveElement(e.target)) return;
-        if (document.activeElement && document.activeElement.classList.contains('team-name')) {
-            document.activeElement.blur();
-        }
+    const start = () => {
+        if (!settingsModal.classList.contains('hidden')) return;
         isLongPress = false;
         pressTimer = setTimeout(() => {
             isLongPress = true;
-            onDecrement();
+            if (team.score > 0) {
+                team.score--;
+                renderTeam(key);
+            }
         }, 600);
     };
 
-    const end = (e) => {
-        if (isInteractiveElement(e.target)) return;
+    const end = () => {
+        if (!settingsModal.classList.contains('hidden')) return;
         clearTimeout(pressTimer);
         if (!isLongPress) {
-            onIncrement();
+            team.score++;
+            renderTeam(key);
         }
     };
 
-    const cancel = () => {
-        clearTimeout(pressTimer);
-    };
+    const cancel = () => clearTimeout(pressTimer);
 
-    sideEl.addEventListener('touchstart', (e) => {
-        if (isInteractiveElement(e.target)) return;
+    sideEl.addEventListener('touchstart', () => {
         isTouch = true;
-        start(e);
+        start();
     }, { passive: true });
 
     sideEl.addEventListener('touchend', (e) => {
-        if (isInteractiveElement(e.target)) return;
         e.preventDefault();
-        end(e);
+        end();
     });
 
     sideEl.addEventListener('touchcancel', cancel);
 
-    sideEl.addEventListener('mousedown', (e) => {
-        if (isTouch || isInteractiveElement(e.target)) return;
-        start(e);
+    sideEl.addEventListener('mousedown', () => {
+        if (!isTouch) start();
     });
 
-    sideEl.addEventListener('mouseup', (e) => {
-        if (isTouch || isInteractiveElement(e.target)) return;
-        end(e);
+    sideEl.addEventListener('mouseup', () => {
+        if (!isTouch) end();
     });
 
     sideEl.addEventListener('mouseleave', () => {
@@ -117,17 +186,8 @@ function setupTouchControl(sideEl, onIncrement, onDecrement) {
     });
 }
 
-setupTouchControl(
-    sideLeftEl,
-    () => { scoreLeft++; render(); },
-    () => { if (scoreLeft > 0) scoreLeft--; render(); }
-);
-
-setupTouchControl(
-    sideRightEl,
-    () => { scoreRight++; render(); },
-    () => { if (scoreRight > 0) scoreRight--; render(); }
-);
+setupTouchControl('left');
+setupTouchControl('right');
 
 // Обнуление счёта по удержанию кнопки (0.8 сек)
 let resetTimer = null;
@@ -137,9 +197,9 @@ const startReset = (e) => {
     e.stopPropagation();
     resetBtn.classList.add('holding');
     resetTimer = setTimeout(() => {
-        scoreLeft = 0;
-        scoreRight = 0;
-        render();
+        teams.left.score = 0;
+        teams.right.score = 0;
+        renderAll();
         resetBtn.classList.remove('holding');
     }, 800);
 };
@@ -174,7 +234,7 @@ resetBtn.addEventListener('mouseleave', (e) => {
     if (!isResetTouch) cancelReset(e);
 });
 
-render();
+renderAll();
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
