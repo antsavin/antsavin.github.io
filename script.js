@@ -2,12 +2,13 @@ const scoreLeftEl = document.getElementById('score-left');
 const scoreRightEl = document.getElementById('score-right');
 const nameLeftEl = document.getElementById('name-left');
 const nameRightEl = document.getElementById('name-right');
+const resetBtn = document.getElementById('reset-btn');
 
 let scoreLeft = Number(localStorage.getItem('scoreLeft')) || 0;
 let scoreRight = Number(localStorage.getItem('scoreRight')) || 0;
 
-nameLeftEl.value = localStorage.getItem('nameLeft') || 'ХОЗЯЕВА';
-nameRightEl.value = localStorage.getItem('nameRight') || 'ГОСТИ';
+nameLeftEl.value = localStorage.getItem('nameLeft') ?? 'БЕЛЫЕ';
+nameRightEl.value = localStorage.getItem('nameRight') ?? 'ЧЕРНЫЕ';
 
 function render() {
     scoreLeftEl.textContent = scoreLeft;
@@ -16,11 +17,9 @@ function render() {
     localStorage.setItem('scoreRight', scoreRight);
 }
 
-// Сохранение названий команд
 nameLeftEl.addEventListener('input', () => localStorage.setItem('nameLeft', nameLeftEl.value));
 nameRightEl.addEventListener('input', () => localStorage.setItem('nameRight', nameRightEl.value));
 
-// Короткое нажатие: +1, удержание (0.6 сек): -1
 function setupTouchControl(sideEl, onIncrement, onDecrement) {
     let pressTimer = null;
     let isLongPress = false;
@@ -61,9 +60,33 @@ setupTouchControl(
     () => { if (scoreRight > 0) scoreRight--; render(); }
 );
 
+// Обнуление счёта по удержанию кнопки (0.8 сек), чтобы избежать случайных нажатий
+let resetTimer = null;
+
+const startReset = (e) => {
+    e.stopPropagation();
+    resetBtn.classList.add('holding');
+    resetTimer = setTimeout(() => {
+        scoreLeft = 0;
+        scoreRight = 0;
+        render();
+        resetBtn.classList.remove('holding');
+    }, 800);
+};
+
+const cancelReset = (e) => {
+    e.stopPropagation();
+    clearTimeout(resetTimer);
+    resetBtn.classList.remove('holding');
+};
+
+resetBtn.addEventListener('pointerdown', startReset);
+resetBtn.addEventListener('pointerup', cancelReset);
+resetBtn.addEventListener('pointerleave', cancelReset);
+resetBtn.addEventListener('pointercancel', cancelReset);
+
 render();
 
-// Регистрация Service Worker для работы офлайн
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js');
