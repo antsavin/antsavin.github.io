@@ -6,29 +6,30 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Табло">
+    <link rel="manifest" href="manifest.json">
     <title>Хоккейное табло</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="scoreboard">
-        <!-- Левая (верхняя) половина -->
+        <!-- Левая половина -->
         <div class="half white-side" id="side-left">
             <input type="text" class="team-name" id="name-left" value="БЕЛЫЕ" aria-label="Название первой команды">
             <div class="score" id="score-left">0</div>
         </div>
 
-        <!-- Правая (нижняя) половина -->
+        <!-- Правая половина -->
         <div class="half red-side" id="side-right">
             <input type="text" class="team-name" id="name-right" value="ЧЕРНЫЕ" aria-label="Название второй команды">
             <div class="score" id="score-right">0</div>
         </div>
 
         <!-- Угловые кнопки выбора цвета -->
-        <label class="color-corner corner-left" aria-label="Выбрать цвет первой команды">
+        <label class="color-corner corner-left" aria-label="Выбрать цвет левой команды">
             <input type="color" id="color-left" value="#ffffff">
         </label>
 
-        <label class="color-corner corner-right" aria-label="Выбрать цвет второй команды">
+        <label class="color-corner corner-right" aria-label="Выбрать цвет правой команды">
             <input type="color" id="color-right" value="#d32f2f">
         </label>
 
