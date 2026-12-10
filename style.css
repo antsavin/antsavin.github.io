@@ -35,6 +35,7 @@ html, body {
     cursor: pointer;
     position: relative;
     touch-action: manipulation;
+    transition: background-color 0.2s, color 0.2s;
 }
 
 .white-side {
@@ -47,8 +48,71 @@ html, body {
     color: #ffffff;
 }
 
+/* Кнопки четверти круга в верхних углах */
+.color-corner {
+    position: absolute;
+    top: 0;
+    width: 54px;
+    height: 54px;
+    background-color: rgba(25, 25, 25, 0.75);
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    cursor: pointer;
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+    overflow: hidden;
+}
+
+.corner-left {
+    left: 0;
+    border-radius: 0 0 54px 0;
+    border-top: none;
+    border-left: none;
+}
+
+.corner-right {
+    right: 0;
+    border-radius: 0 0 0 54px;
+    border-top: none;
+    border-right: none;
+}
+
+/* Декоративная иконка палитры внутри четверти круга */
+.color-corner::after {
+    content: "";
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: conic-gradient(#ff3b30, #ffcc00, #34c759, #007aff, #af52de, #ff3b30);
+    border: 2px solid #ffffff;
+    position: absolute;
+    pointer-events: none;
+}
+
+.corner-left::after {
+    top: 12px;
+    left: 12px;
+}
+
+.corner-right::after {
+    top: 12px;
+    right: 12px;
+}
+
+.color-corner input[type="color"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    border: none;
+}
+
 .team-name {
-    width: 90%;
+    width: 72%;
     background: transparent;
     border: none;
     border-bottom: 2px solid transparent;
@@ -119,5 +183,10 @@ html, body {
     }
     .score {
         font-size: min(72vw, 36vh);
+    }
+    /* В портретном режиме правый верхний угол переносим в правый верхний угол нижней половины */
+    .corner-right {
+        top: 0;
+        right: 0;
     }
 }
