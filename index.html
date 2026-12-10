@@ -2,13 +2,27 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Мой сайт</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Табло">
+    <title>Хоккейное табло</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>Сайт работает</h1>
-    <p id="status">Ожидание...</p>
+    <div class="scoreboard">
+        <!-- Левая (белая) половина -->
+        <div class="half white-side" id="side-left">
+            <input type="text" class="team-name" id="name-left" value="ХОЗЯЕВА" aria-label="Название первой команды">
+            <div class="score" id="score-left">0</div>
+        </div>
+
+        <!-- Правая (красная) половина -->
+        <div class="half red-side" id="side-right">
+            <input type="text" class="team-name" id="name-right" value="ГОСТИ" aria-label="Название второй команды">
+            <div class="score" id="score-right">0</div>
+        </div>
+    </div>
 
     <script src="script.js"></script>
 </body>
