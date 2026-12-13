@@ -15,7 +15,7 @@ const modalColorInput = document.getElementById('modal-color-input');
 const modalCloseBtn = document.getElementById('modal-close-btn');
 const presetSwatches = document.querySelectorAll('.preset-swatch');
 
-// Состояние команд (по умолчанию БЕЛЫЕ — белый, ЧЕРНЫЕ — чёрный)
+// Состояние команд (по умолчанию dfgdfgdfБЕЛЫЕ — белый, ЧЕРНЫЕ — чёрный)sdsd
 const teams = {
     left: {
         sideEl: sideLeftEl,
