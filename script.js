@@ -1,3 +1,5 @@
+const APP_VERSION = 'v13';
+
 const sideLeftEl = document.getElementById('side-left');
 const sideRightEl = document.getElementById('side-right');
 const scoreLeftEl = document.getElementById('score-left');
@@ -5,6 +7,10 @@ const scoreRightEl = document.getElementById('score-right');
 const nameLeftEl = document.getElementById('name-left');
 const nameRightEl = document.getElementById('name-right');
 const resetBtn = document.getElementById('reset-btn');
+
+if (resetBtn) {
+    resetBtn.textContent = `СБРОС ${APP_VERSION}`;
+}
 
 const settingsBtnLeft = document.getElementById('settings-btn-left');
 const settingsBtnRight = document.getElementById('settings-btn-right');
@@ -15,7 +21,7 @@ const modalColorInput = document.getElementById('modal-color-input');
 const modalCloseBtn = document.getElementById('modal-close-btn');
 const presetSwatches = document.querySelectorAll('.preset-swatch');
 
-// Состояние команд (по умолчанию dfgdfgdfБЕЛЫЕ — белый, ЧЕРНЫЕ — чёрный)sdsd
+// Состояние команд (по умолчанию БЕЛЫЕ — белый, ЧЕРНЫЕ — чёрный)
 const teams = {
     left: {
         sideEl: sideLeftEl,
@@ -130,7 +136,7 @@ settingsModal.addEventListener('click', (e) => {
     }
 });
 
-// Управление счётом по всей площади половины (короткое нажатие +1, удержание -1)
+// Управление счётом с экрана (короткое нажатие +1, удержание 0.6 сек -1)
 function setupTouchControl(key) {
     const team = teams[key];
     const sideEl = team.sideEl;
@@ -189,7 +195,7 @@ function setupTouchControl(key) {
 setupTouchControl('left');
 setupTouchControl('right');
 
-// Обнуление счёта по удержанию кнопки (0.8 сек)
+// Обнуление счёта по удержанию кнопки на экране (0.8 сек)
 let resetTimer = null;
 let isResetTouch = false;
 
@@ -234,10 +240,99 @@ resetBtn.addEventListener('mouseleave', (e) => {
     if (!isResetTouch) cancelReset(e);
 });
 
+// Управление с пульта ESP32 (Bluetooth HID клавиатура)
+// Левая команда: ArrowLeft (короткое +1, удержание 0.6 сек -1)
+// Правая команда: ArrowRight (короткое +1, удержание 0.6 сек -1)
+// Сброс счёта: ArrowDown (удержание 0.8 сек)
+const keyStates = {};
+
+function getKeyAction(e) {
+    const code = e.code || '';
+    const key = e.key || '';
+    const keyCode = e.keyCode || e.which || 0;
+
+    if (code === 'ArrowLeft' || key === 'ArrowLeft' || key === 'Left' || keyCode === 37) {
+        return 'left';
+    }
+    if (code === 'ArrowRight' || key === 'ArrowRight' || key === 'Right' || keyCode === 39) {
+        return 'right';
+    }
+    if (code === 'ArrowDown' || key === 'ArrowDown' || key === 'Down' || keyCode === 40) {
+        return 'reset';
+    }
+    return null;
+}
+
+function clearAllKeyStates() {
+    Object.keys(keyStates).forEach((action) => {
+        clearTimeout(keyStates[action].timer);
+        delete keyStates[action];
+    });
+    resetBtn.classList.remove('holding');
+}
+
+window.addEventListener('keydown', (e) => {
+    if (!settingsModal.classList.contains('hidden')) return;
+
+    const action = getKeyAction(e);
+    if (!action) return;
+
+    if (e.cancelable) e.preventDefault();
+
+    if (e.repeat || keyStates[action]?.pressed) return;
+
+    if (action === 'left' || action === 'right') {
+        const state = { pressed: true, isLongPress: false, timer: null };
+        state.timer = setTimeout(() => {
+            state.isLongPress = true;
+            if (teams[action].score > 0) {
+                teams[action].score--;
+                renderTeam(action);
+            }
+        }, 600);
+        keyStates[action] = state;
+    } else if (action === 'reset') {
+        resetBtn.classList.add('holding');
+        const state = { pressed: true, timer: null };
+        state.timer = setTimeout(() => {
+            teams.left.score = 0;
+            teams.right.score = 0;
+            renderAll();
+            resetBtn.classList.remove('holding');
+        }, 800);
+        keyStates[action] = state;
+    }
+}, { capture: true, passive: false });
+
+window.addEventListener('keyup', (e) => {
+    const action = getKeyAction(e);
+    if (!action || !keyStates[action]) return;
+
+    if (e.cancelable) e.preventDefault();
+    const state = keyStates[action];
+    clearTimeout(state.timer);
+
+    if (action === 'left' || action === 'right') {
+        if (!state.isLongPress && settingsModal.classList.contains('hidden')) {
+            teams[action].score++;
+            renderTeam(action);
+        }
+    } else if (action === 'reset') {
+        resetBtn.classList.remove('holding');
+    }
+
+    delete keyStates[action];
+}, { capture: true, passive: false });
+
+window.addEventListener('blur', clearAllKeyStates);
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearAllKeyStates();
+});
+
 renderAll();
 
 if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js');
-    });
+window.addEventListener('load', () => {
+navigator.serviceWorker.register('./sw.js');
+});
 }
