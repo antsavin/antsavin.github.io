@@ -1,4 +1,4 @@
-const APP_VERSION = 'v13';
+const APP_VERSION = 'v14';
 
 const sideLeftEl = document.getElementById('side-left');
 const sideRightEl = document.getElementById('side-right');
@@ -135,7 +135,6 @@ settingsModal.addEventListener('click', (e) => {
         closeTeamSettings();
     }
 });
-
 // Управление счётом с экрана (короткое нажатие +1, удержание 0.6 сек -1)
 function setupTouchControl(key) {
     const team = teams[key];
@@ -332,7 +331,7 @@ document.addEventListener('visibilitychange', () => {
 renderAll();
 
 if ('serviceWorker' in navigator) {
-window.addEventListener('load', () => {
-navigator.serviceWorker.register('./sw.js');
-});
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js');
+    });
 }
