@@ -1,4 +1,4 @@
-const APP_VERSION = 'v14';
+const APP_VERSION = 'v16';
 
 const sideLeftEl = document.getElementById('side-left');
 const sideRightEl = document.getElementById('side-right');
@@ -135,6 +135,7 @@ settingsModal.addEventListener('click', (e) => {
         closeTeamSettings();
     }
 });
+
 // Управление счётом с экрана (короткое нажатие +1, удержание 0.6 сек -1)
 function setupTouchControl(key) {
     const team = teams[key];
@@ -243,6 +244,7 @@ resetBtn.addEventListener('mouseleave', (e) => {
 // Левая команда: ArrowLeft (короткое +1, удержание 0.6 сек -1)
 // Правая команда: ArrowRight (короткое +1, удержание 0.6 сек -1)
 // Сброс счёта: ArrowDown (удержание 0.8 сек)
+const RELEASE_GRACE_MS = 180;
 const keyStates = {};
 
 function getKeyAction(e) {
@@ -264,13 +266,37 @@ function getKeyAction(e) {
 
 function clearAllKeyStates() {
     Object.keys(keyStates).forEach((action) => {
-        clearTimeout(keyStates[action].timer);
+        clearTimeout(keyStates[action].holdTimer);
+        clearTimeout(keyStates[action].releaseTimer);
         delete keyStates[action];
     });
     resetBtn.classList.remove('holding');
 }
 
+function triggerHoldAction(action, state) {
+    state.isLongPress = true;
+    if (action === 'left' || action === 'right') {
+        if (teams[action].score > 0) {
+            teams[action].score--;
+            renderTeam(action);
+        }
+    } else if (action === 'reset') {
+        teams.left.score = 0;
+        teams.right.score = 0;
+        renderAll();
+        resetBtn.classList.remove('holding');
+    }
+}
+
 window.addEventListener('keydown', (e) => {
+    console.log(`[${APP_VERSION}] RAW keydown`, {
+        key: e.key,
+        code: e.code,
+        keyCode: e.keyCode,
+        which: e.which,
+        repeat: e.repeat
+    });
+
     if (!settingsModal.classList.contains('hidden')) return;
 
     const action = getKeyAction(e);
@@ -278,49 +304,65 @@ window.addEventListener('keydown', (e) => {
 
     if (e.cancelable) e.preventDefault();
 
-    if (e.repeat || keyStates[action]?.pressed) return;
+    const now = performance.now();
+    const existing = keyStates[action];
 
-    if (action === 'left' || action === 'right') {
-        const state = { pressed: true, isLongPress: false, timer: null };
-        state.timer = setTimeout(() => {
-            state.isLongPress = true;
-            if (teams[action].score > 0) {
-                teams[action].score--;
-                renderTeam(action);
-            }
-        }, 600);
-        keyStates[action] = state;
-    } else if (action === 'reset') {
-        resetBtn.classList.add('holding');
-        const state = { pressed: true, timer: null };
-        state.timer = setTimeout(() => {
-            teams.left.score = 0;
-            teams.right.score = 0;
-            renderAll();
-            resetBtn.classList.remove('holding');
-        }, 800);
-        keyStates[action] = state;
+    if (existing) {
+        clearTimeout(existing.releaseTimer);
+        existing.releaseTimer = null;
+        if (!existing.isLongPress && now - existing.startedAt >= (action === 'reset' ? 800 : 600)) {
+            clearTimeout(existing.holdTimer);
+            triggerHoldAction(action, existing);
+        }
+        return;
     }
+
+    const holdDelay = action === 'reset' ? 800 : 600;
+    const state = {
+        startedAt: now,
+        isLongPress: false,
+        holdTimer: null,
+        releaseTimer: null
+    };
+
+    if (action === 'reset') {
+        resetBtn.classList.add('holding');
+    }
+
+    state.holdTimer = setTimeout(() => {
+        triggerHoldAction(action, state);
+    }, holdDelay);
+
+    keyStates[action] = state;
 }, { capture: true, passive: false });
 
 window.addEventListener('keyup', (e) => {
+    console.log(`[${APP_VERSION}] RAW keyup`, {
+        key: e.key,
+        code: e.code,
+        keyCode: e.keyCode,
+        which: e.which
+    });
+
     const action = getKeyAction(e);
-    if (!action || !keyStates[action]) return;
+    const state = action ? keyStates[action] : null;
+    if (!state) return;
 
     if (e.cancelable) e.preventDefault();
-    const state = keyStates[action];
-    clearTimeout(state.timer);
 
-    if (action === 'left' || action === 'right') {
-        if (!state.isLongPress && settingsModal.classList.contains('hidden')) {
-            teams[action].score++;
-            renderTeam(action);
+    clearTimeout(state.releaseTimer);
+    state.releaseTimer = setTimeout(() => {
+        clearTimeout(state.holdTimer);
+        if (action === 'left' || action === 'right') {
+            if (!state.isLongPress && settingsModal.classList.contains('hidden')) {
+                teams[action].score++;
+                renderTeam(action);
+            }
+        } else if (action === 'reset') {
+            resetBtn.classList.remove('holding');
         }
-    } else if (action === 'reset') {
-        resetBtn.classList.remove('holding');
-    }
-
-    delete keyStates[action];
+        delete keyStates[action];
+    }, RELEASE_GRACE_MS);
 }, { capture: true, passive: false });
 
 window.addEventListener('blur', clearAllKeyStates);
@@ -335,3 +377,4 @@ if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js');
     });
 }
+
