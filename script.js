@@ -8,9 +8,9 @@ const nameLeftEl = document.getElementById('name-left');
 const nameRightEl = document.getElementById('name-right');
 const resetBtn = document.getElementById('reset-btn');
 
-if (resetBtn) {
-    resetBtn.textContent = `СБРОС ${APP_VERSION}`;
-}
+// if (resetBtn) {
+//     resetBtn.textContent = `СБРОС ${APP_VERSION}`;
+// }
 
 const settingsBtnLeft = document.getElementById('settings-btn-left');
 const settingsBtnRight = document.getElementById('settings-btn-right');
