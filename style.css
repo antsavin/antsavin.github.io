@@ -19,7 +19,6 @@ html, body {
 }
 
 .scoreboard {
-    --bottom-safe-area: env(safe-area-inset-bottom, 0px);
     display: flex;
     flex-direction: row;
     width: 100vw;
@@ -76,7 +75,7 @@ html, body {
     position: absolute;
     bottom: 0;
     width: 58px;
-    height: calc(58px + var(--bottom-safe-area));
+    height: 58px;
     background-color: rgba(45, 45, 45, 0.85);
     color: #ffffff;
     border: 2px solid rgba(255, 255, 255, 0.4);
@@ -94,7 +93,7 @@ html, body {
     border-left: none;
     border-radius: 0 58px 0 0;
     justify-content: flex-start;
-    padding: 0 0 calc(11px + var(--bottom-safe-area)) 11px;
+    padding: 0 0 11px 11px;
 }
 
 .corner-right {
@@ -102,7 +101,7 @@ html, body {
     border-right: none;
     border-radius: 58px 0 0 0;
     justify-content: flex-end;
-    padding: 0 11px calc(11px + var(--bottom-safe-area)) 0;
+    padding: 0 11px 11px 0;
 }
 
 .settings-corner:active {
@@ -116,7 +115,7 @@ html, body {
     left: 50%;
     transform: translateX(-50%);
     width: 120px;
-    height: calc(44px + var(--bottom-safe-area));
+    height: 44px;
     border-radius: 60px 60px 0 0;
     border: 2px solid rgba(255, 255, 255, 0.35);
     border-bottom: none;
@@ -131,7 +130,6 @@ html, body {
     align-items: center;
     justify-content: center;
     padding-top: 4px;
-    padding-bottom: var(--bottom-safe-area);
     touch-action: manipulation;
     transition: background-color 0.2s, transform 0.1s;
 }
@@ -284,7 +282,6 @@ html, body {
 /* Принудительный альбомный вид, если телефон держат вертикально */
 @media (orientation: portrait) {
     .scoreboard {
-        --bottom-safe-area: env(safe-area-inset-left, 0px);
         width: 100vh;
         width: 100dvh;
         height: 100vw;

@@ -1,4 +1,4 @@
-const APP_VERSION = 'v18';
+const APP_VERSION = 'v19';
 
 const sideLeftEl = document.getElementById('side-left');
 const sideRightEl = document.getElementById('side-right');
