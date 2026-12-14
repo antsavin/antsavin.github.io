@@ -108,17 +108,12 @@ html, body {
     transform: scale(0.94);
 }
 
-/* Полукруглая кнопка сброса снизу по центру */
-.reset-btn {
+.reset-btn, .help-btn {
     position: absolute;
-    bottom: 0;
     left: 50%;
     transform: translateX(-50%);
-    width: 120px;
     height: 44px;
-    border-radius: 60px 60px 0 0;
     border: 2px solid rgba(255, 255, 255, 0.35);
-    border-bottom: none;
     background-color: rgba(45, 45, 45, 0.88);
     color: #ffffff;
     font-size: 13px;
@@ -129,9 +124,35 @@ html, body {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding-top: 4px;
     touch-action: manipulation;
     transition: background-color 0.2s, transform 0.1s;
+}
+
+.reset-btn {
+    bottom: 0;
+    width: 120px;
+    border-radius: 60px 60px 0 0;
+    border-bottom: none;
+    padding-top: 4px;
+}
+
+.help-btn {
+    top: 0;
+    width: 60px;
+    height: 30px;
+    border-radius: 0 0 60px 60px;
+    border-top: none;
+    font-size: 20px;
+}
+
+.help-btn::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 -14px;
+}
+
+.help-btn:active {
+    transform: translateX(-50%) scale(0.95);
 }
 
 .reset-btn.holding {
@@ -175,6 +196,11 @@ html, body {
     font-size: 18px;
     font-weight: 700;
     text-align: center;
+}
+
+.help-text {
+    font-size: 16px;
+    line-height: 1.5;
 }
 
 .modal-field {

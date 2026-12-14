@@ -41,6 +41,19 @@
 
         <!-- Полукруглая кнопка сброса снизу -->
         <button type="button" class="reset-btn" id="reset-btn" aria-label="Сбросить счёт">СБРОС</button>
+        <button type="button" class="help-btn" id="help-btn" aria-label="Справка">?</button>
+
+        <div class="modal-backdrop hidden" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+            <div class="modal-card">
+                <h2 class="modal-title" id="help-title">Справка</h2>
+                <div class="help-text">
+                    <p>Короткое нажатие на цифру  +1 гол</p>
+                    <p>Долгое нажатие на цифру -1 гол</p>
+                    <p>Сброс — долгое нажатие на кнопку сброса</p>
+                </div>
+                <button type="button" class="modal-save-btn" id="help-close-btn">Понятно</button>
+            </div>
+        </div>
 
         <!-- Модальное окно настроек команды -->
         <div class="modal-backdrop hidden" id="settings-modal">

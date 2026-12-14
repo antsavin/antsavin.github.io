@@ -1,4 +1,4 @@
-const APP_VERSION = 'v20';
+const APP_VERSION = 'v22';
 
 const sideLeftEl = document.getElementById('side-left');
 const sideRightEl = document.getElementById('side-right');
@@ -20,6 +20,13 @@ const modalNameInput = document.getElementById('modal-name-input');
 const modalColorInput = document.getElementById('modal-color-input');
 const modalCloseBtn = document.getElementById('modal-close-btn');
 const presetSwatches = document.querySelectorAll('.preset-swatch');
+const helpBtn = document.getElementById('help-btn');
+const helpModal = document.getElementById('help-modal');
+const helpCloseBtn = document.getElementById('help-close-btn');
+
+function isModalOpen() {
+    return !settingsModal.classList.contains('hidden') || !helpModal.classList.contains('hidden');
+}
 
 // Состояние команд (по умолчанию БЕЛЫЕ — белый, ЧЕРНЫЕ — чёрный)
 const teams = {
@@ -136,6 +143,22 @@ settingsModal.addEventListener('click', (e) => {
     }
 });
 
+helpBtn.addEventListener('click', () => {
+    clearAllKeyStates();
+    clearTimeout(resetTimer);
+    helpModal.classList.remove('hidden');
+});
+
+helpCloseBtn.addEventListener('click', () => {
+    helpModal.classList.add('hidden');
+});
+
+helpModal.addEventListener('click', (e) => {
+    if (e.target === helpModal) {
+        helpModal.classList.add('hidden');
+    }
+});
+
 // Управление счётом с экрана (короткое нажатие +1, удержание 0.6 сек -1)
 function setupTouchControl(key) {
     const team = teams[key];
@@ -145,9 +168,10 @@ function setupTouchControl(key) {
     let isTouch = false;
 
     const start = () => {
-        if (!settingsModal.classList.contains('hidden')) return;
+        if (isModalOpen()) return;
         isLongPress = false;
         pressTimer = setTimeout(() => {
+            if (isModalOpen()) return;
             isLongPress = true;
             if (team.score > 0) {
                 team.score--;
@@ -157,8 +181,8 @@ function setupTouchControl(key) {
     };
 
     const end = () => {
-        if (!settingsModal.classList.contains('hidden')) return;
         clearTimeout(pressTimer);
+        if (isModalOpen()) return;
         if (!isLongPress) {
             team.score++;
             renderTeam(key);
@@ -297,7 +321,7 @@ window.addEventListener('keydown', (e) => {
         repeat: e.repeat
     });
 
-    if (!settingsModal.classList.contains('hidden')) return;
+    if (isModalOpen()) return;
 
     const action = getKeyAction(e);
     if (!action) return;
@@ -354,7 +378,7 @@ window.addEventListener('keyup', (e) => {
     state.releaseTimer = setTimeout(() => {
         clearTimeout(state.holdTimer);
         if (action === 'left' || action === 'right') {
-            if (!state.isLongPress && settingsModal.classList.contains('hidden')) {
+            if (!state.isLongPress && !isModalOpen()) {
                 teams[action].score++;
                 renderTeam(action);
             }

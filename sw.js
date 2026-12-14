@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hockey-scoreboard-v20';
+const CACHE_NAME = 'hockey-scoreboard-v22';
 const ASSETS = [
     './',
     './index.html',
